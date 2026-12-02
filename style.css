@@ -20,3 +20,23 @@
     background-attachment: scroll;
   }
 }
+/* V9.2: navegación responsive y acuarela */
+nav > div > a:first-child {font:650 11px/1.5 system-ui,sans-serif;margin:0;letter-spacing:.08em;}
+nav > .mobile-menu-toggle {display:none;}
+#countdown .clock:before {background:radial-gradient(ellipse at 30% 20%,#fff,var(--wash) 85%);}
+@media (max-width: 760px) {
+ body {background: radial-gradient(ellipse at 0% 0%,#b5d8edcc,transparent 72%) left top/75% 290px no-repeat,radial-gradient(ellipse at 100% 0%,#efc4aacc,transparent 72%) right top/70% 330px no-repeat,radial-gradient(ellipse at 0% 50%,#b9d8eb99,transparent 72%) left top/42% 700px repeat-y,radial-gradient(ellipse at 100% 65%,#f0cbb599,transparent 72%) right top/42% 800px repeat-y,url('acuarela.svg') center top/100% auto repeat-y,var(--paper);}
+ nav {display:flex;justify-content:space-between;align-items:center;padding:12px 20px;gap:8px;}
+ nav > .monogram {font:26px Georgia,serif;margin:0;}
+ nav > div {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}
+ nav > div > a,nav > div > a:first-child {font:650 12px/1.5 system-ui,sans-serif;letter-spacing:.05em;margin:0;padding:12px;text-align:center;}
+ nav.menu-ready > .mobile-menu-toggle {display:inline-flex;align-items:center;gap:8px;margin:0;padding:9px 13px;border:1px solid #19395e55;background:#fcf8f0bb;color:var(--ink);box-shadow:none;font:600 12px system-ui,sans-serif;}
+ nav.menu-ready > div {display:none;}
+ nav.menu-ready.menu-open > div {display:flex;flex-direction:column;background:#fcf8f0ed;border-radius:12px;padding:6px;gap:2px;}
+ nav.menu-ready > div > a {text-align:left;}
+ header {padding:24px 12px 10px;}
+ h1 {font-size:clamp(34px,9vw,60px);}
+ #countdown {width:min(88vw,440px);gap:7px;}
+ #countdown .clock {font-size:clamp(20px,6vw,34px);}
+ header .invitation {mix-blend-mode:multiply;}
+}

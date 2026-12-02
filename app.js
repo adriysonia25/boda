@@ -1,5 +1,5 @@
 // Sustituye por la URL /exec de Apps Script para activar el modo real.
-const API = '';
+const API = 'https://script.google.com/macros/s/AKfycbxD5_CGRX6KGjNHSANkjM4ftTfKF-t8volgCAIqnZgVPu3rbsRy4Wt-3Uk0G92SZALZ/exec';
 const date = new Date('2027-09-25T13:00:00+02:00');
 function tick(){if(!document.querySelector("#countdown"))return;let n=Math.max(0,Math.floor((date-Date.now())/1000));const values=[Math.floor(n/86400),Math.floor(n%86400/3600),Math.floor(n%3600/60),n%60];document.querySelector('#countdown').innerHTML=values.map((v,i)=>`<span class="clock" style="--progress:${v/[365,24,60,60][i]*100}%"><b>${String(v).padStart(2,'0')}</b><small>${['Días','Horas','Minutos','Segundos'][i]}</small></span>`).join('');}
 tick();setInterval(tick,1000);

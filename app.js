@@ -1,31 +1,54 @@
 
-// CONEXIÓN CON GOOGLE APPS SCRIPT
 const API = 'https://script.google.com/macros/s/AKfycbxD5_CGRX6KGjNHSANkjM4ftTfKF-t8volgCAIqnZgVPu3rbsRy4Wt-3Uk0G92SZALZ/exec';
 
-const date = new Date('2027-09-25T13:00:00+02:00');
 const $ = s => document.querySelector(s);
+const date = new Date('2027-09-25T13:00:00+02:00');
+const key = 'boda.invitacion.v1';
 
-let token = '';
-let guests = [];
+let token = '', guests = [];
+
+function remembered() {
+  try {
+    return sessionStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+}
+
+function remember(t) {
+  try {
+    sessionStorage.setItem(key,t);
+  } catch {}
+}
+
+function forget() {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
+}
+
+function show(el, yes) {
+  if (!el) return;
+  el.hidden = !yes;
+  el.style.display = yes ? '' : 'none';
+}
 
 // CUENTA ATRÁS
+
 function tick() {
   if (!$('#countdown')) return;
 
-  let n = Math.max(
-    0,
-    Math.floor((date - Date.now()) / 1000)
-  );
+  const n = Math.max(0, Math.floor((date-Date.now())/1000));
 
   const values = [
-    Math.floor(n / 86400),
-    Math.floor(n % 86400 / 3600),
-    Math.floor(n % 3600 / 60),
-    n % 60
+    Math.floor(n/86400),
+    Math.floor(n%86400/3600),
+    Math.floor(n%3600/60),
+    n%60
   ];
 
-  $('#countdown').innerHTML = values.map((v, i) =>
-    `<span class="clock" style="--progress:${v / [365,24,60,60][i] * 100}%">
+  $('#countdown').innerHTML = values.map((v,i) =>
+    `<span class="clock" style="--progress:${v/[365,24,60,60][i]*100}%">
       <b>${String(v).padStart(2,'0')}</b>
       <small>${['Días','Horas','Minutos','Segundos'][i]}</small>
     </span>`
@@ -33,73 +56,80 @@ function tick() {
 }
 
 tick();
-setInterval(tick, 1000);
+setInterval(tick,1000);
 
-// MODO DEMOSTRACIÓN
-if ($('#demo')) {
-  $('#demo').textContent = API
-    ? ''
-    : 'Modo demostración: código DEMO2027. No se guardan datos reales.';
-}
+// CONEXIÓN CON GOOGLE APPS SCRIPT
 
-// COMUNICACIÓN CON EL SERVIDOR
-async function request(action, data) {
-  if (!API) {
-    if (action === 'lookup') {
-      if (data.token !== 'DEMO2027') {
-        throw Error('Invitación no encontrada');
-      }
-
-      return {
-        guests: [
-          {id:'1', name:'Laura García'},
-          {id:'2', name:'Pablo Martín'}
-        ]
-      };
-    }
-
-    return {ok:true};
-  }
-
-  const r = await fetch(API, {
-    method: 'POST',
-    body: JSON.stringify({action, ...data}),
-    redirect: 'follow'
+async function request(action,data) {
+  const r = await fetch(API,{
+    method:'POST',
+    body:JSON.stringify({action,...data}),
+    redirect:'follow'
   });
 
   const j = await r.json();
 
   if (!j.ok) {
-    throw Error(
-      j.error || 'No se pudo completar la solicitud'
-    );
+    throw Error(j.error || 'No se pudo completar la solicitud');
   }
 
   return j;
 }
 
-// BUSCAR INVITACIÓN
+// CAMBIAR INVITACIÓN
+
+function changeInvitation() {
+  forget();
+  location.replace(location.pathname+location.search);
+}
+
+if ($('#change-invitation')) {
+  $('#change-invitation').onclick = changeInvitation;
+}
+
+function authenticated(t) {
+  remember(t);
+  show($('#change-invitation'),true);
+}
+
+// CONFIRMACIÓN DE ASISTENCIA
+
 if ($('#lookup')) {
-  $('#lookup').addEventListener('submit', async e => {
+
+  const lookup = $('#lookup');
+  const response = $('#response');
+  const status = $('#status');
+
+  show(response,false);
+
+  lookup.onsubmit = async e => {
     e.preventDefault();
 
-    const b = e.submitter ||
-      e.currentTarget.querySelector('button, input[type="submit"]');
+    const b = lookup.querySelector('button');
 
-    if (b) b.disabled = true;
+    if (b.disabled) return;
 
-    $('#response').hidden = true;
-    $('#status').textContent = 'Buscando vuestra invitación…';
+    b.disabled = true;
+
+    show(response,false);
+
+    status.textContent = 'Buscando vuestra invitación…';
 
     try {
-      token = $('#code').value.trim();
 
-      const result = await request('lookup', {token});
+      const candidate = $('#code').value.trim().toLowerCase();
+
+      const result = await request('lookup',{
+        token:candidate
+      });
+
+      token = candidate;
       guests = result.guests;
 
       $('#guests').replaceChildren();
 
       for (const g of guests) {
+
         const f = document.createElement('fieldset');
 
         f.innerHTML = `
@@ -124,89 +154,97 @@ if ($('#lookup')) {
 
         f.querySelector('legend').textContent = g.name;
 
-        const attendance = f.querySelector('.attendance');
-        const allergies = f.querySelector('.allergies');
-        const allergiesLabel = f.querySelector('.allergies-label');
+        const a = f.querySelector('.attendance');
+        const al = f.querySelector('.allergies');
 
-        attendance.value = g.attendance || '';
-        allergies.value = g.allergies || '';
+        a.value = g.attendance || '';
+        al.value = g.allergies || '';
 
-        function updateAllergies() {
-          const hide = attendance.value === 'no';
+        const update = () => {
+          show(
+            f.querySelector('.allergies-label'),
+            a.value !== 'no'
+          );
 
-          allergiesLabel.style.display = hide ? 'none' : '';
-          allergies.disabled = hide;
-        }
+          al.disabled = a.value === 'no';
+        };
 
-        attendance.addEventListener('change', updateAllergies);
-        updateAllergies();
+        a.onchange = update;
+
+        update();
 
         $('#guests').append(f);
       }
 
-      $('#response').hidden = false;
-      $('#lookup').hidden = true;
-      $('#status').textContent = '';
+      authenticated(token);
 
-      const oldConfirmation = $('#confirmation-message');
+      show(lookup,false);
+      show(response,true);
 
-      if (oldConfirmation) {
-        oldConfirmation.remove();
-      }
+      status.textContent = '';
+
+      $('#confirmation-message')?.remove();
 
     } catch (err) {
-      $('#status').textContent = err.message;
-      $('#lookup').hidden = false;
-    } finally {
-      if (b) b.disabled = false;
-    }
-  });
-}
 
-// GUARDAR CONFIRMACIÓN DE ASISTENCIA
-if ($('#response')) {
-  $('#response').addEventListener('submit', async e => {
+      forget();
+
+      status.textContent = err.message;
+
+      show(lookup,true);
+
+    } finally {
+
+      b.disabled = false;
+
+    }
+  };
+
+  // GUARDAR RESPUESTA
+
+  response.onsubmit = async e => {
+
     e.preventDefault();
 
-    const b = e.submitter ||
-      e.currentTarget.querySelector('button, input[type="submit"]');
+    const b = response.querySelector('button');
 
-    const originalText = b ? b.textContent : '';
+    if (b.disabled) return;
 
-    if (b) {
-      b.disabled = true;
-      b.textContent = 'Guardando respuesta…';
-    }
+    const original = b.textContent;
+
+    b.disabled = true;
+    b.textContent = 'Guardando respuesta…';
+
+    status.textContent = '';
 
     try {
-      const answers = [...$('#guests').children].map((f, i) => {
+
+      const answers = [...$('#guests').children].map((f,i) => {
+
         const attendance = f.querySelector('.attendance').value;
 
         return {
-          id: guests[i].id,
-          attendance: attendance,
-          allergies: attendance === 'yes'
+          id:guests[i].id,
+          attendance,
+          allergies:attendance === 'yes'
             ? f.querySelector('.allergies').value
             : ''
         };
       });
 
-      await request('save', {token, answers});
+      await request('save',{token,answers});
 
-      $('#response').hidden = true;
-      $('#lookup').hidden = true;
-      $('#status').textContent = '';
+      show(response,false);
 
-      const previous = $('#confirmation-message');
+      $('#confirmation-message')?.remove();
 
-      if (previous) previous.remove();
+      const c = document.createElement('div');
 
-      const confirmation = document.createElement('div');
+      c.id = 'confirmation-message';
 
-      confirmation.id = 'confirmation-message';
-      confirmation.setAttribute('role', 'status');
+      c.setAttribute('role','status');
 
-      confirmation.innerHTML = `
+      c.innerHTML = `
         <div style="
           text-align:center;
           padding:40px 22px;
@@ -214,209 +252,118 @@ if ($('#response')) {
           color:#172b49;
           border:1px solid #172b49;
           border-radius:12px;
-          margin:25px 0;
+          margin:25px 0
         ">
 
-          <div style="
-            font-size:50px;
-            margin-bottom:15px;
-          ">✓</div>
+          <div style="font-size:50px">✓</div>
 
-          <h2 style="color:#172b49;">
-            ${API ? '¡Respuesta guardada!' : '¡Demostración completada!'}
+          <h2 style="color:#172b49">
+            ¡Respuesta guardada!
           </h2>
 
           <p>
-            ${API
-              ? 'Hemos registrado correctamente vuestra respuesta.'
-              : 'No se han guardado datos reales.'}
+            Hemos registrado correctamente vuestra respuesta.
           </p>
 
           <p>
             Gracias por formar parte de nuestro gran día.
           </p>
 
-          <p style="margin-top:25px;">
+          <p>
             <i>Con cariño, Adrián y Sonia</i>
           </p>
 
           <a href="index.html" style="
             display:inline-block;
             background:#172b49;
-            color:#ffffff;
+            color:white;
             padding:13px 25px;
             border-radius:6px;
-            text-decoration:none;
-            margin:15px 5px 5px;
+            margin:10px;
+            text-decoration:none
           ">
             Volver al inicio
           </a>
 
-          <button type="button"
-            id="edit-response"
-            style="
-              display:inline-block;
-              background:transparent;
-              color:#172b49;
-              border:1px solid #172b49;
-              padding:12px 25px;
-              border-radius:6px;
-              margin:15px 5px 5px;
-              cursor:pointer;
-            ">
+          <button type="button" id="edit-response">
             Modificar respuesta
           </button>
 
         </div>
       `;
 
-      $('#response').after(confirmation);
+      response.after(c);
 
-      $('#edit-response').addEventListener('click', () => {
-        confirmation.remove();
+      $('#edit-response').onclick = () => {
 
-        $('#response').hidden = false;
+        c.remove();
 
-        $('#response').scrollIntoView({
-          behavior:'smooth',
-          block:'start'
+        show(response,true);
+
+        response.scrollIntoView({
+          behavior:'smooth'
         });
-      });
+      };
 
-      confirmation.scrollIntoView({
+      c.scrollIntoView({
         behavior:'smooth',
         block:'center'
       });
 
     } catch (err) {
-      let errorBox = $('#save-error');
 
-      if (!errorBox) {
-        errorBox = document.createElement('p');
-        errorBox.id = 'save-error';
-        errorBox.setAttribute('role', 'alert');
-        errorBox.style.color = '#a12626';
-        errorBox.style.textAlign = 'center';
-
-        $('#response').append(errorBox);
-      }
-
-      errorBox.textContent =
+      status.textContent =
         'No se ha podido confirmar el guardado. ' + err.message;
 
-      errorBox.scrollIntoView({
+      status.scrollIntoView({
         behavior:'smooth',
         block:'center'
       });
 
     } finally {
-      if (b) {
-        b.disabled = false;
-        b.textContent = originalText;
-      }
+
+      b.disabled = false;
+      b.textContent = original;
+
     }
-  });
-}
-
-// ACCESO AUTOMÁTICO MEDIANTE ENLACE PERSONALIZADO
-const linkToken = new URLSearchParams(
-  location.hash.slice(1)
-).get('invitacion');
-
-if (linkToken && !$('#code')) {
-  location.replace(
-    'confirmar-asistencia.html#invitacion=' +
-    encodeURIComponent(linkToken)
-  );
-
-} else if (linkToken && $('#lookup')) {
-  $('#code').value = linkToken;
-
-  $('#lookup').requestSubmit();
-}
-
-// ANIMACIONES AL DESPLAZARSE
-if (
-  'IntersectionObserver' in window &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches
-) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    }
-  }, {
-    threshold:0.1
-  });
-
-  document.querySelectorAll('main section').forEach(el => {
-    el.classList.add('reveal');
-    observer.observe(el);
-  });
+  };
 }
 
 // MÚSICA Y VOTACIONES
+
 if ($('#music-login')) {
+
   let mt = '';
-  let list = [];
-  let voted = new Set();
 
-  async function music(action, data = {}) {
-    if (API) {
-      return request(action, {
-        token:mt,
-        ...data
-      });
-    }
+  const login = $('#music-login');
+  const area = $('#music-area');
+  const status = $('#music-status');
 
-    if (mt !== 'DEMO2027') {
-      throw Error('Invitación no encontrada');
-    }
+  show(area,false);
 
-    if (action === 'song_add') {
-      if (!list.some(s =>
-        s.artist.toLowerCase() === data.artist.toLowerCase() &&
-        s.song.toLowerCase() === data.song.toLowerCase()
-      )) {
-        list.push({
-          id:String(list.length + 1),
-          artist:data.artist,
-          song:data.song,
-          votes:0
-        });
-      }
-    }
-
-    if (action === 'song_vote' && !voted.has(data.id)) {
-      const s = list.find(x => x.id === data.id);
-
-      if (s) {
-        s.votes++;
-        voted.add(data.id);
-      }
-    }
-
-    return {
-      songs:list.map(s => ({
-        ...s,
-        voted:voted.has(s.id)
-      }))
-    };
-  }
+  const music = (action,data={}) =>
+    request(action,{
+      token:mt,
+      ...data
+    });
 
   function render(data) {
+
     $('#songs').replaceChildren();
 
     for (const s of data.songs) {
+
       const row = document.createElement('div');
+
       row.className = 'song-row';
 
       const text = document.createElement('span');
+
       text.textContent = s.artist + ' — ' + s.song;
 
       const b = document.createElement('button');
+
+      b.type = 'button';
 
       b.textContent =
         s.votes + ' votos · ' +
@@ -425,57 +372,192 @@ if ($('#music-login')) {
       b.disabled = s.voted;
 
       b.onclick = async () => {
+
         b.disabled = true;
 
         try {
-          render(await music('song_vote', {
+
+          render(await music('song_vote',{
             id:s.id
           }));
 
+          status.textContent = '¡Voto registrado!';
+
         } catch (e) {
-          $('#music-status').textContent = e.message;
+
+          status.textContent = e.message;
+
           b.disabled = false;
+
         }
       };
 
-      row.append(text, b);
+      row.append(text,b);
+
       $('#songs').append(row);
     }
   }
 
-  $('#music-login').onsubmit = async e => {
+  login.onsubmit = async e => {
+
     e.preventDefault();
 
-    mt = $('#music-code').value.trim();
-    $('#music-area').hidden = true;
+    const b = login.querySelector('button');
+
+    if (b.disabled) return;
+
+    b.disabled = true;
+
+    mt = $('#music-code').value.trim().toLowerCase();
+
+    show(area,false);
+
+    status.textContent = 'Cargando canciones…';
 
     try {
+
       render(await music('song_list'));
 
-      $('#music-area').hidden = false;
+      authenticated(mt);
 
-      $('#music-status').textContent = API
-        ? ''
-        : 'Modo demo: los cambios no se guardan.';
+      show(login,false);
+      show(area,true);
+
+      status.textContent = '';
 
     } catch (e) {
-      $('#music-status').textContent = e.message;
+
+      forget();
+
+      show(login,true);
+
+      status.textContent = e.message;
+
+    } finally {
+
+      b.disabled = false;
+
     }
   };
 
   $('#song-form').onsubmit = async e => {
+
     e.preventDefault();
 
+    const b = e.currentTarget.querySelector('button');
+
+    if (b.disabled) return;
+
+    b.disabled = true;
+
     try {
-      render(await music('song_add', {
+
+      render(await music('song_add',{
         artist:$('#artist').value.trim(),
         song:$('#song').value.trim()
       }));
 
       e.target.reset();
 
+      status.textContent = '¡Propuesta registrada!';
+
     } catch (e) {
-      $('#music-status').textContent = e.message;
+
+      status.textContent = e.message;
+
+    } finally {
+
+      b.disabled = false;
+
     }
   };
+}
+
+// RECORDAR INVITACIÓN DURANTE LA NAVEGACIÓN
+
+const linkToken = new URLSearchParams(
+  location.hash.slice(1)
+).get('invitacion');
+
+if (linkToken) {
+
+  forget();
+
+  if (!$('#lookup') && !$('#music-login')) {
+
+    location.replace(
+      'confirmar-asistencia.html#invitacion=' +
+      encodeURIComponent(linkToken)
+    );
+
+  } else {
+
+    history.replaceState(
+      null,
+      '',
+      location.pathname+location.search
+    );
+
+  }
+}
+
+const initial = linkToken || remembered();
+
+if (initial && $('#lookup')) {
+
+  $('#code').value = initial;
+
+  $('#lookup').requestSubmit();
+}
+
+if (initial && $('#music-login')) {
+
+  $('#music-code').value = initial;
+
+  $('#music-login').requestSubmit();
+}
+
+// EVITAR RECUPERAR UNA INVITACIÓN ANTERIOR
+
+window.addEventListener('pageshow',e => {
+
+  if (
+    e.persisted &&
+    ($('#lookup') || $('#music-login'))
+  ) {
+    location.reload();
+  }
+});
+
+// ANIMACIONES DE LA WEB
+
+if (
+  'IntersectionObserver' in window &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
+
+  const observer = new IntersectionObserver(entries => {
+
+    for (const entry of entries) {
+
+      if (entry.isIntersecting) {
+
+        entry.target.classList.add('visible');
+
+        observer.unobserve(entry.target);
+
+      }
+    }
+
+  },{
+    threshold:0.1
+  });
+
+  document.querySelectorAll('main section').forEach(el => {
+
+    el.classList.add('reveal');
+
+    observer.observe(el);
+
+  });
 }

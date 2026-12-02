@@ -9,23 +9,19 @@
 /* V9 · Acuarela */
 :root{--paper:#fcf8f0;--ink:#19395e;--line:#19395e30}body{background:var(--paper) url('acuarela.svg') center top / max(100%,1000px) auto no-repeat;min-height:100vh}nav{max-width:1120px;justify-content:space-between;padding:15px 24px;gap:15px}nav .monogram{font-size:25px}nav div{gap:12px 25px}nav div a{font-size:11px;font-weight:650}nav a[aria-current=page]{background:#c9dfed88;border-radius:45% 20% 35% 20%;padding:3px 9px}header{padding:30px 18px 10px;gap:12px}h1{font-size:clamp(43px,7vw,86px);font-weight:500;letter-spacing:-.045em;margin:8px 0}h1 i{font-style:normal}.eyebrow{font-weight:650;font-size:12px;letter-spacing:.3em}.hero-copy>.eyebrow:before,.hero-copy>.eyebrow:after{content:'✧';color:#ce9676;margin:0 12px}.heart-rule{width:90%;display:flex;align-items:center;gap:12px;color:#c58d78;font-size:32px;line-height:1}.heart-rule:before,.heart-rule:after{content:'';flex:1;height:9px;background:#a9cce5;border-radius:60% 30% 50% 20%;transform:rotate(-1deg)}.date{font-size:17px;font-weight:600;letter-spacing:.22em;margin:10px 0}#countdown{width:min(90vw,540px);margin:14px auto 10px;gap:10px}#countdown .clock{--wash:#dcebf5;background:conic-gradient(var(--ink) var(--progress),var(--wash) 0);font-size:clamp(24px,4vw,39px);box-shadow:0 2px 6px #19395e12}#countdown .clock:nth-child(2){--wash:#f3d9cc}#countdown .clock:nth-child(3){--wash:#f5e8bd}#countdown .clock:nth-child(4){--wash:#dce7d7}.clock:before{background:radial-gradient(ellipse at 30% 20%,#fff9,var(--wash) 75%);box-shadow:inset 0 0 0 3px #fff8}.clock b{font-weight:600}.clock small{font-weight:650}button,.button,header .button{border-radius:30px;background:linear-gradient(115deg,#577fa7,#345d8b 50%,#5079a0);color:white;border:1px solid #456b95;box-shadow:0 3px 0 #adc5da66;padding:13px 25px;font-weight:600}button:hover,.button:hover,header .button:hover{background:#19395e;color:white}header .button span{margin-right:8px}header .invitation{width:min(100%,650px);max-width:650px;mix-blend-mode:multiply;mask-image:linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent)}.welcome{padding-top:25px}.welcome .eyebrow{display:inline-block;background:#c9dfedaa;padding:5px 22px;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}.welcome h2{font-style:italic}main section:not(.welcome){background:#fcf8f0e8;border-radius:22px;margin:35px auto;padding:40px 24px}input,select,textarea{border-radius:10px;background:#fffdf9}fieldset{border-radius:14px;background:#fffdf9b0}footer{background:#fcf8f0a0}#change-invitation{background:transparent;color:var(--ink);box-shadow:none;border:0;text-decoration:underline} @media(max-width:600px){body{background-size:760px auto}nav{justify-content:center;padding:12px;gap:8px}nav div{gap:7px 12px}nav div a{font-size:10px}header{padding:24px 12px 10px}#countdown{gap:7px}.hero-copy>.eyebrow{font-size:10px}.date{font-size:13px}main section:not(.welcome){margin:20px 12px;padding:30px 15px}.song-row button{padding:10px 13px}.welcome{padding-top:20px}}
 
-/* V9.1 · Acuarela visible en móviles */
-@media (max-width: 600px) {
-  body {
-    background-color: var(--paper);
-    background-image: url('acuarela.svg'), radial-gradient(ellipse at 0% 0%, #c3dff0b0, transparent 65%), radial-gradient(ellipse at 100% 0%, #f2cdb4a0, transparent 65%), radial-gradient(ellipse at 0% 100%, #f2c6af90, transparent 65%), radial-gradient(ellipse at 100% 100%, #b5d5eb90, transparent 65%);
-    background-size: 100% auto, 65% 350px, 65% 350px, 65% 350px, 65% 350px;
-    background-position: center top, left top, right top, left bottom, right bottom;
-    background-repeat: repeat-y, no-repeat, no-repeat, no-repeat, no-repeat;
-    background-attachment: scroll;
-  }
-}
 /* V9.2: navegación responsive y acuarela */
 nav > div > a:first-child {font:650 11px/1.5 system-ui,sans-serif;margin:0;letter-spacing:.08em;}
 nav > .mobile-menu-toggle {display:none;}
 #countdown .clock:before {background:radial-gradient(ellipse at 30% 20%,#fff,var(--wash) 85%);}
 @media (max-width: 760px) {
- body {background: radial-gradient(ellipse at 0% 0%,#b5d8edcc,transparent 72%) left top/75% 290px no-repeat,radial-gradient(ellipse at 100% 0%,#efc4aacc,transparent 72%) right top/70% 330px no-repeat,radial-gradient(ellipse at 0% 50%,#b9d8eb99,transparent 72%) left top/42% 700px repeat-y,radial-gradient(ellipse at 100% 65%,#f0cbb599,transparent 72%) right top/42% 800px repeat-y,url('acuarela.svg') center top/100% auto repeat-y,var(--paper);}
+ body {
+   background-color: var(--paper);
+   background-image: url('acuarela.svg'), radial-gradient(ellipse at 0% 0%, #b5d8edcc, transparent 72%), radial-gradient(ellipse at 100% 0%, #efc4aacc, transparent 72%), radial-gradient(ellipse at 0% 100%, #efc4aa99, transparent 72%), radial-gradient(ellipse at 100% 100%, #b5d8edaa, transparent 72%);
+   background-size: 100% auto, 75% 290px, 70% 330px, 65% 240px, 65% 240px;
+   background-position: center top, left top, right top, left bottom, right bottom;
+   background-repeat: no-repeat;
+   background-attachment: scroll;
+ }
  nav {display:flex;justify-content:space-between;align-items:center;padding:12px 20px;gap:8px;}
  nav > .monogram {font:26px Georgia,serif;margin:0;}
  nav > div {width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;}

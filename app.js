@@ -34,12 +34,12 @@ if($('#music-login')){
 }
 // Un enlace nuevo siempre tiene prioridad sobre la sesión anterior.
 const linkToken=new URLSearchParams(location.hash.slice(1)).get('invitacion');
-if(linkToken){forget();if(!$('#lookup')&&!$('#music-login')){location.replace('confirmar-asistencia.html#invitacion='+encodeURIComponent(linkToken));}else{history.replaceState(null,'',location.pathname+location.search);}}
+if(linkToken){forget();if(!$('#lookup')&&!$('#music-login')&&!$('#photo-login')){location.replace('confirmar-asistencia.html#invitacion='+encodeURIComponent(linkToken));}else{history.replaceState(null,'',location.pathname+location.search);}}
 const initial=linkToken||remembered();
 if(initial&&$('#lookup')){$('#code').value=initial;$('#lookup').requestSubmit();}
 if(initial&&$('#music-login')){$('#music-code').value=initial;$('#music-login').requestSubmit();}
 // Evitar que el historial restaure datos de otra invitación tras cambiarla.
-window.addEventListener('pageshow',e=>{if(e.persisted&&($('#lookup')||$('#music-login')))location.reload();});
+window.addEventListener('pageshow',e=>{if(e.persisted&&($('#lookup')||$('#music-login')||$('#photo-login')))location.reload();});
 if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}}},{threshold:0.1});document.querySelectorAll('main section').forEach(el=>{el.classList.add('reveal');observer.observe(el);});}
 
 // Menú móvil accesible; no altera la sesión de invitación.
@@ -47,6 +47,7 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
   const nav = document.querySelector('nav');
   const links = nav?.querySelector(':scope > div');
   if (!links || nav.querySelector('.mobile-menu-toggle')) return;
+  if (!links.querySelector('a[href="fotos.html"]')) { const a=document.createElement('a');a.href='fotos.html';a.textContent='Nuestros recuerdos';links.append(a); }
   links.id = 'mobile-navigation';
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -64,3 +65,15 @@ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduc
   links.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
   nav.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('menu-open')) {setOpen(false);toggle.focus();} });
 })();
+
+if ($('#photo-login')) {
+ const login=$('#photo-login'), area=$('#photo-area'), status=$('#photo-status'), form=$('#photo-form');let pt='';
+ const api=(action,data={})=>request(action,{token:pt,...data});
+ const read=file=>new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=reject;r.readAsDataURL(file);});
+ async function thumbnail(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas'), scale=Math.min(1,640/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.65).split(',')[1];}finally{URL.revokeObjectURL(url);}}
+ async function gallery(){const list=await api('photo_list');const grid=$('#photo-grid');grid.replaceChildren();$('#photo-empty').textContent=list.photos.length?'':'Todavía no hay fotos aprobadas.';for(const photo of list.photos){const img=document.createElement('img');img.alt='Recuerdo de la boda';grid.append(img);try{const r=await api('photo_view',{id:photo.id});img.src='data:image/jpeg;base64,'+r.data;}catch{img.remove();}}}
+ login.onsubmit=async e=>{e.preventDefault();const b=login.querySelector('button');b.disabled=true;pt=$('#photo-code').value.trim().toLowerCase();try{const r=await api('photo_status');authenticated(pt);show(login,false);show(area,true);show(form,r.open);show($('#photo-refresh'),r.open);status.textContent=r.open?'':'El álbum abrirá el 25 de septiembre de 2027.';if(r.open)await gallery();}catch(e){status.textContent=e.message;}finally{b.disabled=false;}};
+ form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('button'), files=[...$('#photo-files').files];if(!files.length||b.disabled)return;b.disabled=true;let ok=0;const failures=[];const progress=$('#photo-progress');progress.max=files.length;progress.value=0;show(progress,true);for(const [i,file] of files.entries()){status.textContent=`Subiendo foto ${i+1} de ${files.length}…`;try{if(file.size>10*1024**2)throw Error('Supera 10 MB');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Formato no admitido');await api('photo_upload',{data:await read(file),thumb:await thumbnail(file)});ok++;}catch(e){failures.push(file.name+': '+e.message);}progress.value=i+1;}status.textContent=`${ok} de ${files.length} fotos recibidas, pendientes de aprobación. `+failures.join(' · ');form.reset();b.disabled=false;};
+ $('#photo-refresh').onclick=()=>gallery().catch(e=>{status.textContent=e.message;});
+ if(initial){$('#photo-code').value=initial;login.requestSubmit();}
+}

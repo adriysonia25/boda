@@ -12,8 +12,9 @@
 <body>
     <nav><a class="monogram" href="index.html">A <i>&amp;</i> S</a>
         <div><a href="index.html">Inicio</a><a href="confirmar-asistencia.html">Confirmar asistencia</a><a
-                href="detalles-importantes.html">Detalles importantes</a><a href="informacion-util.html">Información útil</a><a
-                href="musica.html">Música</a><a href="fotos.html" aria-current="page">Nuestros recuerdos</a></div>
+                href="detalles-importantes.html">Detalles importantes</a><a href="informacion-util.html">Información
+                útil</a><a href="musica.html">Música</a><a href="fotos.html" aria-current="page">Nuestros recuerdos</a>
+        </div>
     </nav>
     <main>
         <section>
@@ -24,6 +25,23 @@
             <form id="photo-login"><label for="photo-code">Código de invitación</label><input id="photo-code" required
                     autocomplete="off"><button>Acceder al álbum</button></form><button id="change-invitation"
                 hidden>Cambiar invitación</button>
+
+            <div id="invitation-loading" hidden role="status" aria-live="polite">
+                <div class="loading-monogram">A &amp; S</div>
+
+                <div class="loading-heart" aria-hidden="true">📷</div>
+
+                <h3>Preparando nuestros recuerdos…</h3>
+
+                <p>Porque los mejores momentos merecen ser recordados para siempre.</p>
+
+                <div class="loading-dots" aria-hidden="true">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </div>
+            </div>
+
             <p id="photo-status" role="status" aria-live="polite"></p>
             <div id="photo-area" hidden>
                 <form id="photo-form" hidden>

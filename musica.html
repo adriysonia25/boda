@@ -1,1 +1,60 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Adrián & Sonia | Nuestra boda</title><link rel="stylesheet" href="style.css?v=hotel1"></head><body><nav><a class="monogram" href="index.html">A <i>&</i> S</a><div><a href="index.html">Inicio</a><a href="confirmar-asistencia.html">Confirmar asistencia</a><a href="nuestra-historia.html">Nuestra historia</a><a href="informacion-util.html">Información útil</a><a href="musica.html" aria-current="page">Música</a></div></nav><main><section><h2>La música de nuestra boda</h2><p>¿Qué canción no puede faltar en nuestra fiesta? Proponed vuestras favoritas y votad las que más os gusten.</p><form id="music-login"><label>Código de invitación<input id="music-code" required autocomplete="off"></label><button>Acceder</button></form><p id="music-status" role="status"></p><div id="music-area" hidden><form id="song-form"><label>Artista<input id="artist" required maxlength="100"></label><label>Canción<input id="song" required maxlength="100"></label><button>Añadir canción</button></form><div id="songs"></div></div><button type="button" id="change-invitation" hidden style="display:none;background:transparent;color:inherit;border:0;text-decoration:underline;margin-top:24px;cursor:pointer">Cambiar de invitación</button></section></main><footer><div class="monogram">A <i>&</i> S</div><p>25 · 09 · 2027</p></footer><script src="app.js?v=hotel1"></script></body></html>
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Adrián & Sonia | Nuestra boda</title>
+    <link rel="stylesheet" href="style.css?v=hotel1">
+</head>
+
+<body>
+    <nav><a class="monogram" href="index.html">A <i>&</i> S</a>
+        <div><a href="index.html">Inicio</a><a href="confirmar-asistencia.html">Confirmar asistencia</a><a
+                href="detalles-importantes.html">Detalles importantes</a><a href="informacion-util.html">Información
+                útil</a><a href="musica.html" aria-current="page">Música</a></div>
+    </nav>
+    <main>
+        <section>
+            <h2>La música de nuestra boda</h2>
+            <p>¿Qué canción no puede faltar en nuestra fiesta? Proponed vuestras favoritas y votad las que más os
+                gusten.</p>
+            <form id="music-login"><label>Código de invitación<input id="music-code" required
+                        autocomplete="off"></label><button>Acceder</button></form>
+            <div id="invitation-loading" hidden role="status" aria-live="polite">
+
+                <div class="loading-monogram">A &amp; S</div>
+
+                <div class="loading-heart" aria-hidden="true">♫</div>
+
+                <h3>Preparando nuestra banda sonora…</h3>
+
+                <p>Porque los mejores recuerdos también tienen música.</p>
+
+                <div class="loading-dots" aria-hidden="true">
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                </div>
+
+            </div>
+            <p id="music-status" role="status"></p>
+            <div id="music-area" hidden>
+                <form id="song-form"><label>Artista<input id="artist" required
+                            maxlength="100"></label><label>Canción<input id="song" required
+                            maxlength="100"></label><button>Añadir canción</button></form>
+                <div id="songs"></div>
+            </div><button type="button" id="change-invitation" hidden
+                style="display:none;background:transparent;color:inherit;border:0;text-decoration:underline;margin-top:24px;cursor:pointer">Cambiar
+                de invitación</button>
+        </section>
+    </main>
+    <footer>
+        <div class="monogram">A <i>&</i> S</div>
+        <p>25 · 09 · 2027</p>
+    </footer>
+    <script src="app.js?v=hotel2"></script>
+</body>
+
+</html>

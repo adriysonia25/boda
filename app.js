@@ -29,12 +29,125 @@ if($('#lookup')){
  try{const answers=[...$('#guests').children].map((f,i)=>{const attendance=f.querySelector('.attendance').value;return {id:guests[i].id,attendance,allergies:attendance==='yes'?f.querySelector('.allergies').value:''};});const roomCount=answers.some(a=>a.attendance==='yes')&&hotel.value==='yes'?Number(rooms.value):0;await request('save',{token,answers,rooms:roomCount});show(response,false);$('#confirmation-message')?.remove();const c=document.createElement('div');c.id='confirmation-message';c.setAttribute('role','status');c.innerHTML=`<div style="text-align:center;padding:40px 22px;background:#f8f6f0;color:#172b49;border:1px solid #172b49;border-radius:12px;margin:25px 0"><div style="font-size:50px">✓</div><h2 style="color:#172b49">¡Respuesta guardada!</h2><p>Hemos registrado correctamente vuestra respuesta.</p><p>Gracias por formar parte de nuestro gran día.</p><p><i>Con cariño, Adrián y Sonia</i></p><a href="index.html" style="display:inline-block;background:#172b49;color:white;padding:13px 25px;border-radius:6px;margin:10px;text-decoration:none">Volver al inicio</a><button type="button" id="edit-response">Modificar respuesta</button></div>`;response.after(c);$('#edit-response').onclick=()=>{c.remove();show(response,true);response.scrollIntoView({behavior:'smooth'});};c.scrollIntoView({behavior:'smooth',block:'center'});
  }catch(err){status.textContent='No se ha podido confirmar el guardado. '+err.message;status.scrollIntoView({behavior:'smooth',block:'center'});}finally{b.disabled=false;b.textContent=original;}};
 }
-if($('#music-login')){
- let mt='';const login=$('#music-login'), area=$('#music-area'), status=$('#music-status');show(area,false);
- const music=(action,data={})=>request(action,{token:mt,...data});
- function render(data){$('#songs').replaceChildren();for(const s of data.songs){const row=document.createElement('div');row.className='song-row';const text=document.createElement('span');text.textContent=s.artist+' — '+s.song;const b=document.createElement('button');b.type='button';b.textContent=s.votes+' votos · '+(s.voted?'Votado':'Votar');b.disabled=s.voted;b.onclick=async()=>{b.disabled=true;try{render(await music('song_vote',{id:s.id}));status.textContent='¡Voto registrado!';}catch(e){status.textContent=e.message;b.disabled=false;}};row.append(text,b);$('#songs').append(row);}}
- login.onsubmit=async e=>{e.preventDefault();const b=login.querySelector('button');if(b.disabled)return;b.disabled=true;mt=$('#music-code').value.trim().toLowerCase();show(area,false);status.textContent='Cargando canciones…';try{render(await music('song_list'));authenticated(mt);show(login,false);show(area,true);status.textContent='';}catch(e){forget();show(login,true);status.textContent=e.message;}finally{b.disabled=false;}};
- $('#song-form').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');if(b.disabled)return;b.disabled=true;try{render(await music('song_add',{artist:$('#artist').value.trim(),song:$('#song').value.trim()}));e.target.reset();status.textContent='¡Propuesta registrada!';}catch(e){status.textContent=e.message;}finally{b.disabled=false;}};
+
+if ($('#music-login')) {
+    let mt = '';
+
+    const login = $('#music-login');
+    const area = $('#music-area');
+    const status = $('#music-status');
+    const loading = $('#invitation-loading');
+
+    show(area, false);
+
+    const music = (action, data = {}) =>
+        request(action, { token: mt, ...data });
+
+    function render(data) {
+        $('#songs').replaceChildren();
+
+        for (const s of data.songs) {
+            const row = document.createElement('div');
+            row.className = 'song-row';
+
+            const text = document.createElement('span');
+            text.textContent = s.artist + ' — ' + s.song;
+
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = s.votes + ' votos · ' +
+                (s.voted ? 'Votado' : 'Votar');
+
+            b.disabled = s.voted;
+
+            b.onclick = async () => {
+                b.disabled = true;
+
+                try {
+                    render(await music('song_vote', {
+                        id: s.id
+                    }));
+
+                    status.textContent = '¡Voto registrado!';
+
+                } catch (e) {
+                    status.textContent = e.message;
+                    b.disabled = false;
+                }
+            };
+
+            row.append(text, b);
+            $('#songs').append(row);
+        }
+    }
+
+    login.onsubmit = async e => {
+        e.preventDefault();
+
+        const b = login.querySelector('button');
+
+        if (b.disabled) return;
+
+        b.disabled = true;
+
+        mt = $('#music-code').value.trim().toLowerCase();
+
+        show(area, false);
+        show(login, false);
+        show(loading, true);
+
+        status.textContent = '';
+
+        try {
+            render(await music('song_list'));
+
+            authenticated(mt);
+
+            show(login, false);
+            show(area, true);
+
+            status.textContent = '';
+
+        } catch (e) {
+            forget();
+
+            show(login, true);
+
+            status.textContent = e.message;
+
+        } finally {
+            show(loading, false);
+
+            b.disabled = false;
+        }
+    };
+
+    $('#song-form').onsubmit = async e => {
+        e.preventDefault();
+
+        const b = e.currentTarget.querySelector('button');
+
+        if (b.disabled) return;
+
+        b.disabled = true;
+
+        try {
+            render(await music('song_add', {
+                artist: $('#artist').value.trim(),
+                song: $('#song').value.trim()
+            }));
+
+            e.target.reset();
+
+            status.textContent = '¡Propuesta registrada!';
+
+        } catch (e) {
+            status.textContent = e.message;
+
+        } finally {
+            b.disabled = false;
+        }
+    };
 }
 // Un enlace nuevo siempre tiene prioridad sobre la sesión anterior.
 const linkToken=new URLSearchParams(location.hash.slice(1)).get('invitacion');

@@ -1,1 +1,62 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Adrián & Sonia | Nuestra boda</title><link rel="stylesheet" href="style.css?v=hotel1"></head><body><nav><a class="monogram" href="index.html">A <i>&</i> S</a><div><a href="index.html">Inicio</a><a href="confirmar-asistencia.html" aria-current="page">Confirmar asistencia</a><a href="nuestra-historia.html">Nuestra historia</a><a href="informacion-util.html">Información útil</a><a href="musica.html">Música</a></div></nav><main><section id="rsvp"><p class="eyebrow">RESERVA TU PLAZA</p><h2>¿Nos acompañas?</h2><p>Nos encantará contar contigo. Confirma vuestra asistencia y cuéntanos si tenéis alguna alergia o intolerancia.</p><form id="lookup"><label for="code">Código de invitación</label><input id="code" required autocomplete="off"><button>Buscar invitación</button></form><div id="invitation-loading" hidden role="status" aria-live="polite"><div class="loading-monogram">A &amp; S</div><div class="loading-heart" aria-hidden="true">♡</div><h3>Preparando tu invitación…</h3><p>Estamos deseando compartir este día contigo.</p><div class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></div></div><p id="status" role="status"></p><form id="response" hidden><div id="guests"></div><fieldset id="hotel-section"><legend>Alojamiento</legend><p>Si deseas alojarte en el hotel donde celebraremos nuestra boda, estaremos encantados de ayudarte a gestionar la reserva. El alojamiento correrá por cuenta de cada invitado.</p><label>¿Necesitáis habitación en el hotel?<select id="hotel-choice" required><option value="">Selecciona</option><option value="yes">Sí, nos interesa</option><option value="no">No, gracias</option></select></label><label id="rooms-label" hidden>Número de habitaciones<input id="rooms" type="number" min="1" step="1" value="1"></label><p class="small">Esta solicitud no confirma una reserva. Os facilitaremos información sobre disponibilidad y tarifas.</p></fieldset><button>Guardar confirmación</button></form><p id="demo" class="small"></p><button type="button" id="change-invitation" hidden style="display:none;background:transparent;color:inherit;border:0;text-decoration:underline;margin-top:24px;cursor:pointer">Cambiar de invitación</button></section></main><footer><div class="monogram">A <i>&</i> S</div><p>25 · 09 · 2027</p></footer><script src="app.js?v=hotel1"></script></body></html>
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Adrián & Sonia | Nuestra boda</title>
+    <link rel="stylesheet" href="style.css?v=hotel1">
+</head>
+
+<body>
+    <nav><a class="monogram" href="index.html">A <i>&</i> S</a>
+        <div><a href="index.html">Inicio</a><a href="confirmar-asistencia.html" aria-current="page">Confirmar
+                asistencia</a><a href="detalles-importantes.html">Detalles importantes</a><a
+                href="informacion-util.html">Información útil</a><a href="musica.html">Música</a></div>
+    </nav>
+    <main>
+        <section id="rsvp">
+            <p class="eyebrow">RESERVA TU PLAZA</p>
+            <h2>¿Nos acompañas?</h2>
+            <p>Nos encantará contar contigo. Confirma vuestra asistencia y cuéntanos si tenéis alguna alergia o
+                intolerancia.</p>
+            <form id="lookup"><label for="code">Código de invitación</label><input id="code" required
+                    autocomplete="off"><button>Buscar invitación</button></form>
+            <div id="invitation-loading" hidden role="status" aria-live="polite">
+                <div class="loading-monogram">A &amp; S</div>
+                <div class="loading-heart" aria-hidden="true">♡</div>
+                <h3>Preparando tu invitación…</h3>
+                <p>Estamos deseando compartir este día contigo.</p>
+                <div class="loading-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            <p id="status" role="status"></p>
+            <form id="response" hidden>
+                <div id="guests"></div>
+                <fieldset id="hotel-section">
+                    <legend>Alojamiento</legend>
+                    <p>Si deseas alojarte en el hotel donde celebraremos nuestra boda, estaremos encantados de ayudarte
+                        a gestionar la reserva. El alojamiento correrá por cuenta de cada invitado.</p>
+                    <label>¿Necesitáis habitación en el hotel?<select id="hotel-choice" required>
+                            <option value="">Selecciona</option>
+                            <option value="yes">Sí, nos interesa</option>
+                            <option value="no">No, gracias</option>
+                        </select></label><label id="rooms-label" hidden>Número de habitaciones<input id="rooms"
+                            type="number" min="1" step="1" value="1"></label>
+                    <p class="small">Esta solicitud no confirma una reserva. Os facilitaremos información sobre
+                        disponibilidad y tarifas.</p>
+                </fieldset><button>Guardar confirmación</button>
+            </form>
+            <p id="demo" class="small"></p><button type="button" id="change-invitation" hidden
+                style="display:none;background:transparent;color:inherit;border:0;text-decoration:underline;margin-top:24px;cursor:pointer">Cambiar
+                de invitación</button>
+        </section>
+    </main>
+    <footer>
+        <div class="monogram">A <i>&</i> S</div>
+        <p>25 · 09 · 2027</p>
+    </footer>
+    <script src="app.js?v=hotel1"></script>
+</body>
+
+</html>
